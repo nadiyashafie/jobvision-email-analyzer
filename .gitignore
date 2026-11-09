@@ -1,0 +1,35 @@
+
+# Virtual Environment
+jobvision_env/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Chrome debug profile
+chrome_debug_profile/
+
+# Database files
+data/*
+!data/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
+
+# Temporary files
+~$*
+*.tmp
+
+# IDE
+.vscode/
+.idea/
+
+# Unwanted image
+1788886382683.png
+
+# Session files
+session.json
+session/
+sessions/
