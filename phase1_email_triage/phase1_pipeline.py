@@ -83,7 +83,7 @@ def main():
     updated_count = 0
 
     logging.info(format_persian("شروع اجرای JobVision Email Analyzer"))
-
+    new_jobs = []
     try:
         # بررسی اعتبار سشن
         session_expired = is_session_expired()
@@ -108,7 +108,6 @@ def main():
         total_emails = len(emails)
         logging.info(format_persian(f"{total_emails} ایمیل مرتبط پیدا شد."))
 
-        new_jobs = []
         seen_links = set()
         # پردازش ایمیل‌ها
         for index, email in enumerate(emails, start=1):

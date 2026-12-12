@@ -4,6 +4,9 @@ jobvision_env/
 venv/
 env/
 
+# Environment variables
+.env
+
 # Python cache
 __pycache__/
 *.py[cod]
@@ -28,6 +31,10 @@ data/*
 
 # Unwanted image
 1788886382683.png
+reports/
+resume.json
+reset_table.py
+test/
 
 # Session files
 session.json

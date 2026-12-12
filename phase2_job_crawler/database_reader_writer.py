@@ -64,30 +64,33 @@ def get_pending_job_links():
 def save_job(data):
     with sqlite3.connect(DB_PATH) as conn:
         conn.execute("""
-            CREATE TABLE IF NOT EXISTS crawled_jobs (
-                job_link TEXT PRIMARY KEY,
-                company TEXT,
-                company_metadata TEXT,
-                job_description TEXT,
-                job_details TEXT,
-                education TEXT,
-                skills_requirements TEXT
-            )
+        CREATE TABLE IF NOT EXISTS crawled_jobs (
+            job_link TEXT PRIMARY KEY,
+            company TEXT,
+            company_page_url TEXT,
+            company_metadata TEXT,
+            job_description TEXT,
+            job_details TEXT,
+            education TEXT,
+            skills_requirements TEXT
+        )
         """)
 
         conn.execute("""
             INSERT INTO crawled_jobs (
                 job_link,
                 company,
+                company_page_url,
                 company_metadata,
                 job_description,
                 job_details,
                 education,
                 skills_requirements
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(job_link) DO UPDATE SET
                 company = excluded.company,
+                company_page_url = excluded.company_page_url,
                 company_metadata = excluded.company_metadata,
                 job_description = excluded.job_description,
                 job_details = excluded.job_details,
@@ -96,6 +99,7 @@ def save_job(data):
         """, (
             data["job_link"],
             data["company"],
+            data["company_page_url"],
             json.dumps(data["company_metadata"], ensure_ascii=False),
             data["job_description"],
             json.dumps(data["job_details"], ensure_ascii=False),

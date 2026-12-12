@@ -1,4 +1,5 @@
 from bs4 import NavigableString, Tag
+from urllib.parse import urljoin
 
 
 LONG_TEXT_START = "خدمات و محصولات"
@@ -32,6 +33,15 @@ def extract_company_metadata(soup):
             short_metadata[key] = value
 
     return short_metadata, long_metadata
+
+def extract_company_page_url(soup):
+
+    company_link = soup.select_one("a.yn_brand")
+
+    if not company_link:
+        return None
+
+    return urljoin("https://jobvision.ir", company_link.get("href"))
 
 
 

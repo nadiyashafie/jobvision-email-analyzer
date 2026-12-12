@@ -22,7 +22,8 @@ from parser import (
     extract_job_description,
     extract_job_requirements,
     extract_sections_by_keywords,
-    extract_education
+    extract_education,
+    extract_company_page_url
 )
 
 
@@ -40,6 +41,7 @@ def main(jobs=None):
     processed_count = 0
     saved_count = 0
     failed_count = 0
+    processed_jobs = []
 
     logging.info(format_persian("شروع اجرای JobVision Job Crawler"))
 
@@ -51,7 +53,7 @@ def main(jobs=None):
 
         if not jobs:
             logging.info(format_persian("آگهی‌ای برای پردازش وجود ندارد."))
-            return
+            return[]
         
         logging.info(format_persian(f"{total_jobs} لینک آگهی پیدا شد."))
 
@@ -71,6 +73,7 @@ def main(jobs=None):
 
                 # استخراج اطلاعات شرکت
                 short_metadata, long_metadata = extract_company_metadata(soup)
+                company_page_url = extract_company_page_url(soup)
 
                 company_metadata = {
                     "short": short_metadata,
@@ -118,6 +121,7 @@ def main(jobs=None):
                     "job_link": job["job_link"],
                     "company": job["company"],
                     "company_metadata": company_metadata,
+                    "company_page_url": company_page_url,
                     "job_description": job_description,
                     "job_details": job_details,
                     "education": education,
@@ -126,7 +130,7 @@ def main(jobs=None):
 
                 # ذخیره یا به‌روزرسانی اطلاعات
                 save_job(job_data)
-
+                processed_jobs.append(job_data)
                 saved_count += 1
 
                 logging.info(format_persian("اطلاعات آگهی با موفقیت ذخیره شد."))
@@ -151,6 +155,8 @@ def main(jobs=None):
         logging.info(format_persian(f"آگهی‌های دارای خطا: {failed_count}"))
         logging.info(format_persian("=" * 40))
         logging.info(format_persian("پردازش به پایان رسید."))
+
+        return processed_jobs
 
     except Exception:
         logging.exception("خطا در اجرای برنامه")
