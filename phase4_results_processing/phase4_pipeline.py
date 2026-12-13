@@ -27,9 +27,6 @@ logging.basicConfig(
 
 def run_phase4(results=None, processed_jobs=None):
 
-    logging.info(format_persian("=" * 40))
-    logging.info(format_persian("شروع اجرای فاز ۴"))
-
     try:
 
         # شاخه اول: تحلیل دلایل عدم تطبیق
@@ -44,8 +41,8 @@ def run_phase4(results=None, processed_jobs=None):
                 f"تعداد دلایل شناسایی‌شده: {len(reason_counts)}"
             ))
 
-            for reason, count in reason_counts.most_common():
-                logging.info(format_persian(f"{reason}: {count} بار"))
+            '''for reason, count in reason_counts.most_common():
+                logging.info(format_persian(f"{reason}: {count} بار"))'''
 
         logging.info(format_persian(
             f"گزارش تحلیل دلایل عدم تطبیق: {report_path}"
@@ -72,7 +69,6 @@ def run_phase4(results=None, processed_jobs=None):
 
         logging.info(format_persian("پایان استخراج اطلاعات شرکت‌ها"))
 
-        logging.info(format_persian("اجرای فاز ۴ با موفقیت به پایان رسید."))
         logging.info(format_persian("=" * 40))
 
     except Exception:

@@ -43,7 +43,7 @@ def main(jobs=None):
     failed_count = 0
     processed_jobs = []
 
-    logging.info(format_persian("شروع اجرای JobVision Job Crawler"))
+    logging.info(format_persian("شروع استخراج اطلاعات آگهی ها"))
 
     try:
         if jobs is None:
@@ -133,17 +133,15 @@ def main(jobs=None):
                 processed_jobs.append(job_data)
                 saved_count += 1
 
-                logging.info(format_persian("اطلاعات آگهی با موفقیت ذخیره شد."))
-
             except requests.RequestException:
                 failed_count += 1
-                logging.exception(format_persian(
+                logging.warning(format_persian(
                     f"خطا در دریافت صفحه آگهی: {job['job_link']}"
                 ))
 
             except Exception:
                 failed_count += 1
-                logging.exception(format_persian(
+                logging.warning(format_persian(
                     f"خطا در پردازش آگهی شرکت {job['company']}"
                 ))
 
@@ -154,12 +152,11 @@ def main(jobs=None):
         logging.info(format_persian(f"آگهی‌های ذخیره یا به‌روزرسانی‌شده: {saved_count}"))
         logging.info(format_persian(f"آگهی‌های دارای خطا: {failed_count}"))
         logging.info(format_persian("=" * 40))
-        logging.info(format_persian("پردازش به پایان رسید."))
 
         return processed_jobs
 
     except Exception:
-        logging.exception("خطا در اجرای برنامه")
+        logging.warning("خطا در اجرای برنامه")
 
 
 if __name__ == "__main__":

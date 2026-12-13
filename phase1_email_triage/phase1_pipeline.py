@@ -166,16 +166,12 @@ def main():
 
                 if result == "inserted":
                     saved_count += 1
-                    logging.info(format_persian("رکورد جدید ذخیره شد."))
-
 
                 elif result == "updated":
                     updated_count += 1
-                    logging.info(format_persian("رکورد موجود به‌روزرسانی شد."))
 
                 else:
                     duplicate_count += 1
-                    logging.info(format_persian("رکورد تکراری و بدون تغییر است."))
 
             except Exception:
                 failed_count += 1
@@ -204,7 +200,6 @@ def main():
         logging.info(format_persian(f"ایمیل‌های دارای خطا: {failed_count}"))
         logging.info(format_persian(f"کل رکوردهای دیتابیس: {count}"))
         logging.info(format_persian("=" * 40))
-        logging.info(format_persian("پردازش به پایان رسید."))
 
 
     except Exception:

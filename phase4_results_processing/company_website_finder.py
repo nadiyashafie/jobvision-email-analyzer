@@ -373,35 +373,36 @@ def search_company_linkedin(name):
 
     return linkedin_results
 
+if __name__ == "__main__":
 
 
-company_names = [
-    "نرودا ژورنال",
-    "توسن سیستم",
-    "ستاپ ترک",
-    "سبزینه نگار",
-    "لطافت",
-    "سایا",
-    "مراقب من",
-    "آسان آموز",
-    "آرون صنعت شیمی",
-    "آکو کنام",
-    "آموزشگاه مدرسان پیشتاز",
-    "گروه وایا",
-    "مرکز پژوهش کیفیت و بهره وری پارسیان",
-    "راهکارهای فناوری اطلاعات آوینا"
-]
+    company_names = [
+        "نرودا ژورنال",
+        "توسن سیستم",
+        "ستاپ ترک",
+        "سبزینه نگار",
+        "لطافت",
+        "سایا",
+        "مراقب من",
+        "آسان آموز",
+        "آرون صنعت شیمی",
+        "آکو کنام",
+        "آموزشگاه مدرسان پیشتاز",
+        "گروه وایا",
+        "مرکز پژوهش کیفیت و بهره وری پارسیان",
+        "راهکارهای فناوری اطلاعات آوینا"
+    ]
 
-for name in company_names:
+    for name in company_names:
 
-    print(f"\nشرکت: {name}")
+        print(f"\nشرکت: {name}")
 
-    results = search_company_linkedin(name)
+        results = search_company_linkedin(name)
 
-    if not results:
-        print("لینکی پیدا نشد.")
-        continue
+        if not results:
+            print("لینکی پیدا نشد.")
+            continue
 
-    for result in results:
-        print(f"عنوان: {result['title']}")
-        print(f"لینک: {result['url']}")
+        for result in results:
+            print(f"عنوان: {result['title']}")
+            print(f"لینک: {result['url']}")

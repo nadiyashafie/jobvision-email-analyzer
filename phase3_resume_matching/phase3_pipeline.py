@@ -85,7 +85,6 @@ def load_jobs():
 
 def main(resume_file=None, jobs=None):
 
-    logging.info(format_persian("=" * 40))
     logging.info(format_persian("شروع اجرای فاز ۳: تطبیق رزومه با آگهی‌ها"))
 
     try:
@@ -112,7 +111,6 @@ def main(resume_file=None, jobs=None):
             with open(resume_path, "rb") as file:
                 resume_data = load_resume(file)
         else:
-            logging.info(format_persian("دریافت فایل رزومه از رابط کاربری"))
             resume_data = load_resume(resume_file)
 
         # دریافت و آماده‌سازی آگهی‌ها
@@ -231,7 +229,6 @@ def main(resume_file=None, jobs=None):
             f"تطبیق به پایان رسید. تعداد نتایج: {len(results)}"
         ))
 
-        logging.info(format_persian("اجرای فاز ۳ با موفقیت به پایان رسید."))
         logging.info(format_persian("=" * 40))
 
         save_match_results(results)

@@ -73,7 +73,7 @@ def match_skills(resume_data, job):
                 model="baidu/ernie-5.5-flash-preview",
                 messages=[{"role": "user", "content": prompt}],
                 temperature=0.1,
-                max_tokens=1000,
+                max_tokens=2000,
                 timeout=60
             )
             break
