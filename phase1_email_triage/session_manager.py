@@ -3,7 +3,9 @@ import json
 from datetime import datetime, timedelta
 from pathlib import Path
 
-SESSION_FILE = Path(__file__).parent / "session.json"
+from path_helpers import APP_INTERNAL_DIR
+
+SESSION_FILE = Path(APP_INTERNAL_DIR) / "session.json"
 
 MAX_SESSION_AGE = timedelta(days=30)
 MAX_INACTIVE_TIME = timedelta(days=7)

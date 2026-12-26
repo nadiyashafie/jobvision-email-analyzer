@@ -1,12 +1,8 @@
 
 import sqlite3
-from pathlib import Path
 import json
 
-
-BASE_DIR = Path(__file__).resolve().parent.parent
-DB_PATH = BASE_DIR / "data" / "jobvision.db"
-
+from path_helpers import DB_PATH
 
 def save_match_results(results):
 

@@ -35,10 +35,6 @@ def extract_page_text(html: str) -> str:
     return soup.get_text(separator="\n", strip=True)
 
 
-
-
-
-
 def extract_education_requirements(soup):
     specification = soup.select_one("app-job-specification")
 
@@ -77,55 +73,3 @@ def extract_skills(soup):
 
     return []
 
-
-if __name__ == "__main__":
-    test_url = "https://jobvision.ir/jobs/1196108"
-
-    try:
-        html = fetch_job_page(test_url)
-        soup = BeautifulSoup(html, "html.parser")
-
-        # Extract company metadata
-        metadata = extract_company_metadata(soup)
-
-        for key, value in metadata.items():
-            print(f"{key}: {value}\n")
-
-        
-        # Extract job description
-        job_description = extract_job_description(soup)
-
-        if job_description:
-            print("\nJob Description / Responsibilities:\n")
-            print(job_description)
-        else:
-            print("Job description not found.")
-
-        
-        # Extract education requirements
-        education_requirements = extract_education_requirements(soup)
-
-        print("\nEducation Requirements:\n")
-
-        if education_requirements:
-            for requirement in education_requirements:
-                print(requirement)
-        else:
-            print("Education requirements not found.")
-
-        
-        # Extract skills
-        skills = extract_skills(soup)
-
-        print("\nRequired Skills:\n")
-
-        if skills:
-            for skill in skills:
-                print(f"- {skill}")
-        else:
-            print("Skills not found.")
-
-
-    except requests.RequestException as error:
-        print(f"Failed to fetch page: {error}")
-    

@@ -1,17 +1,10 @@
 
 import sqlite3
-from pathlib import Path
 import json
 from datetime import datetime
 from dateutil.relativedelta import relativedelta
 import re
-
-
-BASE_DIR = Path(__file__).resolve().parent.parent
-DB_PATH = BASE_DIR / "data" / "jobvision.db"
-
-
-
+from path_helpers import DB_PATH
 
 
 def get_crawled_jobs():

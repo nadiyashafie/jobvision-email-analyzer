@@ -1,5 +1,9 @@
 import sys
+import logging
+import requests
+
 from pathlib import Path
+from bs4 import BeautifulSoup
 
 BASE_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = BASE_DIR.parent
@@ -9,37 +13,66 @@ sys.path.insert(0, str(PROJECT_DIR))
 
 from utils import format_persian
 
-import logging
+try:
+    from phase1_email_triage.gmail_client import (
+        get_email_body,
+        go_to_search,
+        connect_to_gmail,
+        collect_email_metadata,
+        open_single_email
+    )
+    from phase1_email_triage.email_parser import (
+        html_to_text,
+        extract_links,
+    )
+    from phase1_email_triage.job_extractor import (
+        extract_job_info,
+        extract_job_link,
+        normalize_company
+    )
+    from phase1_email_triage.session_manager import (
+        is_session_expired,
+        save_session,
+        update_last_used
+    )
+    from phase1_email_triage.validators import validate_job_record
+    from phase1_email_triage.database import init_db, save_record
 
-from gmail_client import (
-    get_email_body,
-    go_to_search,
-    connect_to_gmail,
-    collect_email_metadata,
-    open_single_email
-)
-from email_parser import (
-    html_to_text,
-    extract_links,
-)
-from job_extractor import (
-    extract_job_info,
-    extract_job_link,
-    normalize_company
-)
-from session_manager import (
-    is_session_expired,
-    save_session,
-    update_last_used
-)
-from validators import validate_job_record
-from database import init_db, save_record
+except ModuleNotFoundError as e:
+    if e.name not in {
+        "phase1_email_triage",
+        "phase1_email_triage.gmail_client",
+        "phase1_email_triage.email_parser",
+        "phase1_email_triage.job_extractor",
+        "phase1_email_triage.session_manager",
+        "phase1_email_triage.validators",
+        "phase1_email_triage.database",
+    }:
+        raise
 
-import logging
-import requests
-
-from bs4 import BeautifulSoup
-
+    from gmail_client import (
+        get_email_body,
+        go_to_search,
+        connect_to_gmail,
+        collect_email_metadata,
+        open_single_email
+    )
+    from email_parser import (
+        html_to_text,
+        extract_links,
+    )
+    from job_extractor import (
+        extract_job_info,
+        extract_job_link,
+        normalize_company
+    )
+    from session_manager import (
+        is_session_expired,
+        save_session,
+        update_last_used
+    )
+    from validators import validate_job_record
+    from database import init_db, save_record
 
 # تنظیمات گزارش اجرای برنامه
 logging.basicConfig(
@@ -103,10 +136,17 @@ def main():
         # دریافت ایمیل‌های مرتبط
         logged_in_now = go_to_search(page)
 
+
         emails = collect_email_metadata(page)
 
         total_emails = len(emails)
         logging.info(format_persian(f"{total_emails} ایمیل مرتبط پیدا شد."))
+
+        # به‌روزرسانی اطلاعات سشن
+        if session_expired or logged_in_now:
+            save_session()
+        else:
+            update_last_used()
 
         seen_links = set()
         # پردازش ایمیل‌ها
@@ -177,11 +217,6 @@ def main():
                 failed_count += 1
                 logging.exception(format_persian(f"خطا در پردازش ایمیل {index}"))
 
-        # به‌روزرسانی اطلاعات سشن
-        if session_expired or logged_in_now:
-            save_session()
-        else:
-            update_last_used()
 
         # گزارش نهایی
         count = conn.execute(

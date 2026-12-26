@@ -1,28 +1,27 @@
 
 import json
 from collections import Counter
+from openpyxl import Workbook
+
+from path_helpers import DATA_DIR
+
 
 try:
     from phase4_results_processing.database_manager import (
         get_rejection_details,
-        save_rejection_reasons,
-        get_report_directory
+        save_rejection_reasons
     )
 
 except ModuleNotFoundError:
     from database_manager import (
         get_rejection_details,
-        save_rejection_reasons,
-        get_report_directory
+        save_rejection_reasons
     )
-from openpyxl import Workbook
 
 
 def export_rejection_report(reason_counts):
 
-    output_dir = get_report_directory()
-
-    file_path = output_dir / "resume_analysis.xlsx"
+    file_path = DATA_DIR / "resume_analysis.xlsx"
 
     workbook = Workbook()
     sheet = workbook.active

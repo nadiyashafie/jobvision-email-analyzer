@@ -2,8 +2,18 @@ from email.utils import parseaddr
 import re
 from urllib.parse import urlparse, parse_qs, unquote
 import base64
-from email_parser import normalize_text
 import requests
+
+try:
+    from phase1_email_triage.email_parser import normalize_text
+except ModuleNotFoundError as e:
+    if e.name not in {
+        "phase1_email_triage",
+        "phase1_email_triage.email_parser",
+    }:
+        raise
+
+    from email_parser import normalize_text
 
 
 # بررسی اینکه ایمیل از دامنه JobVision ارسال شده است

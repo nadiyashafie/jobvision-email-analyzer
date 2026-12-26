@@ -7,9 +7,8 @@ from pathlib import Path
 from dotenv import load_dotenv
 from openai import OpenAI
 
-
-env_path = Path(__file__).resolve().parents[1] / ".env"
-load_dotenv(env_path)
+from path_helpers import ENV_PATH
+load_dotenv(ENV_PATH)
 
 PROMPTS_DIR = Path(__file__).parent / "prompts"
 

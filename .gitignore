@@ -40,3 +40,15 @@ test/
 session.json
 session/
 sessions/
+
+# Build and distribution
+build/
+dist/
+*.spec
+
+# Generated reports
+*.xlsx
+*.pdf
+
+# Runtime data
+data/

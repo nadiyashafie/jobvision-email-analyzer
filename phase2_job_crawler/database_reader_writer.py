@@ -1,9 +1,8 @@
+
 import sqlite3
-from pathlib import Path
 import json
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-DB_PATH = BASE_DIR / "data" / "jobvision.db"
+from path_helpers import DB_PATH
 
 
 # Read job application links saved by Phase 1
@@ -27,8 +26,6 @@ def get_job_links(only_pending=False):
             AND TRIM(job_link) != ''
         """
 
-        # اگر جدول آگهی‌های کراول‌شده وجود داشته باشد،
-        # فقط لینک‌هایی برگردانده می‌شوند که هنوز کراول نشده‌اند.
         if only_pending:
             crawled_table_exists = conn.execute("""
                 SELECT 1
@@ -56,7 +53,6 @@ def get_job_links(only_pending=False):
         conn.close()
 
 
-# لینک‌هایی که در فاز ۱ ذخیره شده‌اند اما هنوز در فاز ۲ کراول نشده‌اند
 def get_pending_job_links():
     return get_job_links(only_pending=True)
 

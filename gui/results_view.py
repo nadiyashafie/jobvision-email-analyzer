@@ -1,13 +1,10 @@
 
 import sqlite3
 import tkinter as tk
-from pathlib import Path
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-DB_PATH = BASE_DIR / "data" / "jobvision.db"
-
+from path_helpers import DB_PATH
 
 class ResultsView:
 

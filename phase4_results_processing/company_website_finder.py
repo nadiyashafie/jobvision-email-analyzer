@@ -19,14 +19,17 @@ except ModuleNotFoundError:
 
 
 import sys
-from pathlib import Path
-sys.path.append(str(Path(__file__).resolve().parents[1]))
+
+BASE_DIR = Path(__file__).resolve().parent
+PROJECT_DIR = BASE_DIR.parent
+
+sys.path.insert(0, str(PROJECT_DIR))
+
 from utils import format_persian
 
-
 # بارگذاری کلیدهای API
-env_path = Path(__file__).resolve().parents[1] / ".env"
-load_dotenv(env_path)
+from path_helpers import ENV_PATH
+load_dotenv(ENV_PATH)
 
 EXA_API_KEY = os.getenv("EXA_API_KEY")
 TAVILY_API_KEY = os.getenv("TAVILY_API_KEY")
@@ -372,37 +375,3 @@ def search_company_linkedin(name):
         })
 
     return linkedin_results
-
-if __name__ == "__main__":
-
-
-    company_names = [
-        "نرودا ژورنال",
-        "توسن سیستم",
-        "ستاپ ترک",
-        "سبزینه نگار",
-        "لطافت",
-        "سایا",
-        "مراقب من",
-        "آسان آموز",
-        "آرون صنعت شیمی",
-        "آکو کنام",
-        "آموزشگاه مدرسان پیشتاز",
-        "گروه وایا",
-        "مرکز پژوهش کیفیت و بهره وری پارسیان",
-        "راهکارهای فناوری اطلاعات آوینا"
-    ]
-
-    for name in company_names:
-
-        print(f"\nشرکت: {name}")
-
-        results = search_company_linkedin(name)
-
-        if not results:
-            print("لینکی پیدا نشد.")
-            continue
-
-        for result in results:
-            print(f"عنوان: {result['title']}")
-            print(f"لینک: {result['url']}")

@@ -1,6 +1,16 @@
 
 import logging
 
+import sys
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
+PROJECT_DIR = BASE_DIR.parent
+
+sys.path.insert(0, str(PROJECT_DIR))
+
+from utils import format_persian
+
 try:
     from phase4_results_processing.company_website_finder import find_company_websites
     from phase4_results_processing.matched_jobs import process_matched_jobs
@@ -10,12 +20,6 @@ except ModuleNotFoundError:
     from company_website_finder import find_company_websites
     from matched_jobs import process_matched_jobs
     from rejection_analyzer import analyze_rejection_reasons
-
-
-import sys
-from pathlib import Path
-sys.path.append(str(Path(__file__).resolve().parents[1]))
-from utils import format_persian
 
 
 logging.basicConfig(

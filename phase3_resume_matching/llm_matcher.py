@@ -9,9 +9,8 @@ from dotenv import load_dotenv
 from openai import OpenAI
 from utils import format_persian
 
-
-env_path = Path(__file__).resolve().parents[1] / ".env"
-load_dotenv(env_path)
+from path_helpers import ENV_PATH
+load_dotenv(ENV_PATH)
 
 client = OpenAI(
     base_url="https://openrouter.ai/api/v1",
@@ -73,7 +72,7 @@ def match_skills(resume_data, job):
                 model="baidu/ernie-5.5-flash-preview",
                 messages=[{"role": "user", "content": prompt}],
                 temperature=0.1,
-                max_tokens=2000,
+                max_tokens=3000,
                 timeout=60
             )
             break

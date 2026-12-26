@@ -2,17 +2,37 @@ import subprocess
 import time
 import requests
 
-from playwright.sync_api import sync_playwright
-from urllib.parse import quote
 from pathlib import Path
-from job_extractor import is_from_jobvision, is_job_application_related
+from urllib.parse import quote, urlparse
+from playwright.sync_api import sync_playwright
 
+try:
+    from phase1_email_triage.job_extractor import (
+        is_from_jobvision,
+        is_job_application_related
+    )
+except ModuleNotFoundError as e:
+    if e.name not in {
+        "phase1_email_triage",
+        "phase1_email_triage.job_extractor",
+    }:
+        raise
 
-CHROME_PATH = r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"
-PROFILE_DIR = Path(__file__).parent / "chrome_debug_profile"
+    from job_extractor import (
+        is_from_jobvision,
+        is_job_application_related
+    )
+
+from path_helpers import CHROME_PATH, CHROME_PROFILE_DIR
+
+PROFILE_DIR = Path(CHROME_PROFILE_DIR)
+PROFILE_DIR.mkdir(parents=True, exist_ok=True)
+
 SEARCH_QUERY = "from:(job@mail.jobvision.io OR job@mail2.jobvision.ir)"
 SEARCH_URL = f"https://mail.google.com/mail/u/0/#search/{quote(SEARCH_QUERY)}"
 DEBUG_URL = "http://127.0.0.1:9222"
+
+SIGNIN_URL = "https://accounts.google.com/signin/v2/identifier?service=mail&continue=https://mail.google.com/mail/"
 
 def connect_to_gmail():
 
@@ -43,7 +63,7 @@ def connect_to_gmail():
     context = browser.contexts[0]
 
     page = next(
-        (p for p in context.pages if "mail.google.com" in p.url),
+        (p for p in context.pages if urlparse(p.url).netloc == "mail.google.com"),
         None
     )
 
@@ -52,28 +72,22 @@ def connect_to_gmail():
 
     return playwright, browser, page
 
-
 def go_to_search(page):
 
     page.goto(
-        "https://mail.google.com/mail/u/0/",
+        SIGNIN_URL,
         wait_until="domcontentloaded",
         timeout=60000
     )
 
-    logged_in_now = "accounts.google.com" in page.url
+    needs_login = urlparse(page.url).netloc == "accounts.google.com"
 
-    if logged_in_now:
-        input("بعد از ورود به Gmail، در ترمینال Enter بزن...")
+    if needs_login:
 
-        page.goto(
-            "https://mail.google.com/mail/u/0/",
-            wait_until="domcontentloaded",
-            timeout=60000
+        page.wait_for_url(
+            lambda url: urlparse(url).netloc == "mail.google.com",
+            timeout=300000
         )
-
-        if "accounts.google.com" in page.url:
-            raise RuntimeError("ورود به Gmail انجام نشد.")
 
     page.goto(
         SEARCH_URL,
@@ -86,10 +100,7 @@ def go_to_search(page):
         timeout=60000
     )
 
-    page.wait_for_timeout(1000)
-
-    return logged_in_now
-
+    return needs_login
 
 def get_email_body(page, row):
     row.click()
@@ -97,6 +108,7 @@ def get_email_body(page, row):
     message = page.locator("div.a3s").last
     message.wait_for(state="visible", timeout=15000)
     return message.inner_html()
+
 
 def collect_email_metadata(page):
     """از همه‌ی صفحه‌های نتایج، فقط متادیتای ایمیل‌های مرتبط رو جمع می‌کنه."""
@@ -110,9 +122,19 @@ def collect_email_metadata(page):
         for i in range(rows.count()):
             row = rows.nth(i)
 
-            sender = row.locator("span[email]").first.get_attribute("email") or ""
-            subject = row.locator("span.bog").first.inner_text()
-            date = row.locator("td.xW span").first.get_attribute("title")
+            sender_element = row.locator("span[email]").first
+            subject_element = row.locator("span.bog").first
+            date_element = row.locator("td.xW span").first
+
+            if sender_element.count() == 0 or subject_element.count() == 0:
+                continue
+
+            sender = sender_element.get_attribute("email") or ""
+            subject = subject_element.inner_text().strip()
+            date = (
+                date_element.get_attribute("title")
+                if date_element.count() > 0 else ""
+            )
 
             if not (is_from_jobvision(sender) and is_job_application_related(subject)):
                 continue
@@ -120,6 +142,7 @@ def collect_email_metadata(page):
             key = (subject, date)
             if key in seen:
                 continue
+
             seen.add(key)
 
             emails.append({
@@ -137,7 +160,6 @@ def collect_email_metadata(page):
         first_text = rows.first.inner_text()
         next_button.click()
 
-        # صبر تا محتوای ردیف اول واقعاً عوض بشه
         page.wait_for_function(
             "old => { const r = document.querySelector('tr.zA'); return r && r.innerText !== old; }",
             arg=first_text,
@@ -148,6 +170,7 @@ def collect_email_metadata(page):
         page_number += 1
 
     return emails
+
 
 def open_single_email(page, email):
     """جست‌وجو رو دوباره باز می‌کنه و ردیفی رو برمی‌گردونه که تاریخش با ایمیل یکی باشه."""
@@ -168,10 +191,12 @@ def open_single_email(page, email):
         page.wait_for_timeout(1500)
 
     rows = page.locator("tr.zA:visible")
+
     for i in range(rows.count()):
         row = rows.nth(i)
         subject = row.locator("span.bog").first.inner_text()
         date = row.locator("td.xW span").first.get_attribute("title")
+
         if subject == email["subject"] and date == email["date"]:
             return row
 

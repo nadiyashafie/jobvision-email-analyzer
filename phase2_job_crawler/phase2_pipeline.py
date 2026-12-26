@@ -1,30 +1,50 @@
+
 import sys
+import logging
+import requests
+
 from pathlib import Path
+from bs4 import BeautifulSoup
 
 BASE_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = BASE_DIR.parent
 
-sys.path.insert(0, str(BASE_DIR))
-sys.path.insert(0, str(PROJECT_DIR))
+if str(PROJECT_DIR) not in sys.path:
+    sys.path.insert(0, str(PROJECT_DIR))
 
 from utils import format_persian
 
+try:
+    # اجرای پروژه از طریق main.py
+    from phase2_job_crawler.database_reader_writer import get_job_links, save_job
+    from phase2_job_crawler.fetcher import fetch_job_page
+    from phase2_job_crawler.parser import (
+        extract_company_metadata,
+        extract_job_description,
+        extract_job_requirements,
+        extract_sections_by_keywords,
+        extract_education,
+        extract_company_page_url
+    )
 
-import logging
-import requests
+except ModuleNotFoundError as e:
+    if not (
+        e.name == "phase2_job_crawler"
+        or (e.name and e.name.startswith("phase2_job_crawler."))
+    ):
+        raise
 
-from bs4 import BeautifulSoup
-
-from database_reader_writer import get_job_links, save_job
-from fetcher import fetch_job_page
-from parser import (
-    extract_company_metadata,
-    extract_job_description,
-    extract_job_requirements,
-    extract_sections_by_keywords,
-    extract_education,
-    extract_company_page_url
-)
+    # اجرای مستقیم فایل فاز ۲
+    from database_reader_writer import get_job_links, save_job
+    from fetcher import fetch_job_page
+    from parser import (
+        extract_company_metadata,
+        extract_job_description,
+        extract_job_requirements,
+        extract_sections_by_keywords,
+        extract_education,
+        extract_company_page_url
+    )
 
 
 # تنظیمات گزارش اجرای برنامه
@@ -141,7 +161,7 @@ def main(jobs=None):
 
             except Exception:
                 failed_count += 1
-                logging.warning(format_persian(
+                logging.exception(format_persian(
                     f"خطا در پردازش آگهی شرکت {job['company']}"
                 ))
 

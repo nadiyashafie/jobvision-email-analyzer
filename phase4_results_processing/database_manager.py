@@ -1,13 +1,10 @@
 import sqlite3
-from pathlib import Path
-
-BASE_DIR = Path(__file__).resolve().parent.parent
-DB_PATH = BASE_DIR / "data" / "jobvision.db"
+from path_helpers import DB_PATH, DATA_DIR
 
 def get_report_directory():
 
-    report_dir = BASE_DIR / "reports"
-    report_dir.mkdir(exist_ok=True)
+    report_dir = DATA_DIR / "reports"
+    report_dir.mkdir(parents=True, exist_ok=True)
 
     return report_dir
 

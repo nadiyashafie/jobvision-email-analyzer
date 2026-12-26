@@ -32,6 +32,7 @@ except ModuleNotFoundError:
 
 import tkinter as tk
 from tkinter import filedialog
+from path_helpers import RESUME_PATH
 
 logging.basicConfig(
     level=logging.INFO,
@@ -51,7 +52,7 @@ def load_resume(uploaded_file):
 
     resume_data = parse_resume(text)
 
-    with open("resume.json", "w", encoding="utf-8") as file:
+    with open(RESUME_PATH, "w", encoding="utf-8") as file:
         json.dump(
             resume_data,
             file,
